@@ -1,0 +1,76 @@
+<template>
+  <div>
+    <h1 style="text-align: center">
+      <nuxt-link to="/ssr-broken-client-side" class="back-link-title">←</nuxt-link>
+      SSR Working with <code>useAsyncData</code>
+      <nuxt-link to="/ssr-working-use-async-data-composable" class="back-link-title">→</nuxt-link>
+    </h1>
+    <p>
+      This page is similar to the <nuxt-link to="/ssr-working-use-fetch"><code>useFetch</code></nuxt-link>, but it uses <code>useAsyncData</code>.
+      <br><br>The <code>useAsyncData</code> is a more general-purpose composable that allows you to wrap any async operation, not just fetching data.
+    </p>
+    <p>
+      <strong>How it works: </strong>
+      <code>useAsyncData</code> takes a key (to prevent re-fetching on the client if the data is already there) and an async function.
+      The server executes this function, waits for it to resolve, and then renders the page with the result.
+      This is useful for more complex scenarios where you might need to fetch from multiple sources or perform other async tasks.
+    </p>
+    <div v-if="pending">
+      Loading...
+    </div>
+    <div v-else-if="error">
+      Error: {{ error.message }}
+    </div>
+    <div v-else>
+      <h2>{{ post.title }}</h2>
+      <p>{{ post.body }}</p>
+    </div>
+    <hr>
+    <img src="/Diagra-flow-ssr.svg" alt="SSR Flow Diagram" width="500" @click="showModal = true" style="cursor: pointer;" />
+    <br />
+    <nuxt-link to="/" class="back-link">Back to Home</nuxt-link>
+
+    <Modal :show="showModal" @close="showModal = false">
+      <img src="/Diagra-flow-ssr.svg" alt="SSR Flow Diagram" />
+    </Modal>
+  </div>
+</template>
+
+<script setup>
+import { ref } from 'vue';
+
+const showModal = ref(false);
+
+console.log("### SSR client ")
+const { data: post, pending, error } = await useAsyncData('post', () => {
+  console.log("### SSR server Working with asyncData")
+
+  return $fetch('/api/delayed-post');
+}, {
+  lazy: true, // Ensures the data is fetched immediately on server-side rendering
+});
+</script>
+
+<style scoped>
+.back-link {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 8px;
+  background-color: #f0f0f0;
+  color: #333;
+  text-decoration: none;
+  font-weight: 500;
+  transition: background-color 0.2s ease;
+}
+
+.back-link:hover {
+  background-color: #e0e0e0;
+}
+
+.back-link-title {
+  text-decoration: none;
+  color: #333;
+  margin-right: 1rem;
+}
+</style>
